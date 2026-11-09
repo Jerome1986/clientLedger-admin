@@ -1,0 +1,84 @@
+// 序册后台主题 · Vue 3 / Element Plus 开发用。命名按用途，颜色以工作台 v3 为准。
+
+// 品牌、文字与主操作
+$brand: #30496f;
+$brand-mark-bg: #243854;
+$primary: $brand;
+$primary-hover: #435d81;
+$primary-pressed: #263b59;
+$on-primary: #fff;
+$disabled-opacity: .55;
+$font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+$font-size-body: 14px;
+$text-title: #202e45;
+$text-body: $text-title;
+$text-muted: #58667b;
+
+// 画布、内容表面与边框
+$canvas-base: #f7f8fb;
+$canvas-background: radial-gradient(ellipse at 7% 6%, #dce7fa, transparent 48%),
+  radial-gradient(ellipse at 98% 4%, #ede6f3, transparent 44%), $canvas-base;
+$surface: #fff;
+$surface-card: #ffffffef;
+$surface-login: #ffffffed;
+$surface-table-head: #f5f7fa;
+$text-table-head: #546278;
+$border: #dce2eb;
+$border-control: #c5cedb;
+$kpi-receivable-bg: #263b59;
+$kpi-receivable-label: #dce5f2;
+
+// 导航玻璃底层；纹理和高光叠加在背景上
+$nav-glass: rgba(255, 255, 255, .72);
+$nav-glass-fallback: rgba(246, 247, 255, .94);
+$nav-glass-mobile: rgba(248, 249, 255, .84);
+$nav-filter: blur(24px) saturate(130%);
+$menu-text: #485165;
+$menu-hover-bg: #e9edff;
+$menu-hover-text: #3445a8;
+$menu-active-bg: #dfe7f7;
+$menu-active-text: #293e64;
+$menu-active-indicator: #52698e;
+$shadow-sidebar: inset -1px 0 #ffffffd9, 3px 0 7px #25385814, 12px 0 28px -9px #25385842;
+$shadow-header: inset 0 -1px 0 #ffffffcc, 0 2px 5px #25385814, 0 9px 24px -8px #25385840;
+$shadow-card: 0 1px 3px #2538580a, 0 5px 14px -5px #25385824;
+
+// 状态标签：背景、文字成对使用，圆点继承文字颜色
+$status-neutral-bg: #eceef4;
+$status-neutral-text: #505c73;
+$status-pending-bg: #fff0d5;
+$status-pending-text: #804d11;
+$status-active-bg: #e5edff;
+$status-active-text: #36569b;
+$status-done-bg: #ede6fa;
+$status-done-text: #674588;
+$status-risk-bg: #ffe5e6;
+$status-risk-text: #9d3944;
+$login-error-text: #963a35;
+
+// 布局与控件尺寸，断点为视口宽度上限
+$breakpoint-desktop: 1400px;
+$breakpoint-tablet: 1100px;
+$breakpoint-mobile: 760px;
+$sidebar-wide: 208px;
+$sidebar-desktop: 176px;
+$sidebar-tablet: 156px;
+$sidebar-collapsed: 64px;
+$header-wide: 64px;
+$header-desktop: 56px;
+$header-mobile: 48px;
+$menu-height: 40px;
+$radius-menu: 8px;
+$radius-card: 12px;
+$radius-control: 4px;
+$control-height: 32px;
+$login-max-width: 400px;
+$login-button-height: 38px;
+
+// 业务弹窗随内容增高，超过视口上限后滚动
+$dialog-max-width: 520px;
+$dialog-viewport-width: 90vw;
+$dialog-max-height: 86vh;
+$dialog-radius: 16px;
+$dialog-surface: #fcfcff;
+$dialog-backdrop: #10261e66;
