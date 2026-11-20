@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { loginPcService } from '@/api/login'
+import { useUserStore } from '@/stores'
 import type { AccountInfo } from '@/types/Login'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const userStore = useUserStore()
+const router = useRouter()
 
 // 表单内容
 const accountForm = reactive<AccountInfo>({
@@ -19,9 +25,19 @@ const rules = reactive<FormRules<AccountInfo>>({
 // 提交登录
 const onSubmit = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
-  await formEl.validate((valid, fields) => {
+  await formEl.validate(async (valid, fields) => {
     if (valid) {
-      console.log('submit!')
+      // 登录接口
+      const result = await loginPcService(accountForm.username, accountForm.password)
+      const token = result.data.token
+      ElMessage.success(result.message)
+
+      // 存入store
+      userStore.setToken(token)
+      userStore.userInfo = result.data.userInfo
+      setTimeout(() => {
+        router.push('/')
+      }, 800)
     } else {
       console.log('error submit!', fields)
     }
