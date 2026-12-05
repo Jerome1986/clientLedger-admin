@@ -44,6 +44,18 @@ const menuIcons: Record<string, Component> = {
 // 未接入业务路由时，用于预览菜单选中样式
 const previewActive = ref('dashboard')
 
+// 详情页沿用所属一级菜单的选中状态
+const detailMenuCodes: Record<string, string> = {
+  LeadDetail: 'leads',
+  CustomerDetail: 'customers',
+  ProjectDetail: 'projects',
+  ProjectAssets: 'projects',
+  ProjectReceipts: 'projects',
+  ServiceTicketDetail: 'service',
+  ServiceTermDetail: 'service',
+  ServiceServerDetail: 'service',
+}
+
 // 登录类型中 ADMIN = 0；身份未恢复时不显示管理员专属入口
 const isAdmin = computed(() => userStore.userInfo?.role === 0)
 
@@ -72,12 +84,13 @@ const menuSections = computed(() =>
 const activeMenu = computed(
   () =>
     visibleMenus.value.find((item) => item.type === 'page' && item.route_name === route.name)
-      ?.code ?? previewActive.value,
+      ?.code ?? detailMenuCodes[String(route.name)] ?? previewActive.value,
 )
 
 // 已注册页面按命名路由跳转，其余入口只切换样式
 const handleSelect = async (code: string) => {
   const item = visibleMenus.value.find((menu) => menu.code === code && menu.type === 'page')
+  console.log(item)
   if (!item) return
   if (item.route_name && router.hasRoute(item.route_name)) {
     await router.push({ name: item.route_name })

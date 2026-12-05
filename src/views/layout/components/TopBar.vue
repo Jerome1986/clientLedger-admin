@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Menu } from '@element-plus/icons-vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores'
 import { sidebarMenus } from '../config/menu'
 
@@ -22,6 +22,7 @@ const emit = defineEmits<{
 
 // 当前路由与登录用户信息
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 
 // 根据当前路由生成面包屑标题
@@ -57,6 +58,9 @@ const sidebarToggleLabel = computed(() => {
 const isSidebarExpanded = computed(() =>
   props.mobileViewport ? props.mobileSidebarOpen : !props.sidebarCollapsed,
 )
+
+// 从顶栏进入个人信息页
+const handleOpenProfile = () => router.push({ name: 'ProfilePage' })
 </script>
 
 <template>
@@ -83,13 +87,19 @@ const isSidebarExpanded = computed(() =>
     </div>
 
     <div class="topTools">
-      <div class="profileEntry" role="group" :aria-label="`当前登录用户：${userName}`">
+      <button
+        class="profileEntry"
+        type="button"
+        :aria-label="`个人信息，当前登录用户：${userName}`"
+        title="个人信息"
+        @click="handleOpenProfile"
+      >
         <span class="portrait" aria-hidden="true">{{ avatarInitial }}</span>
         <span class="identity">
           <small>{{ greeting }}</small>
           <strong :title="userName">{{ userName }}</strong>
         </span>
-      </div>
+      </button>
     </div>
   </header>
 </template>
@@ -190,7 +200,22 @@ const isSidebarExpanded = computed(() =>
   gap: 9px;
   max-width: min(34vw, 280px);
   padding: 3px 6px;
+  border: 0;
   border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.48);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $menu-active-indicator;
+    outline-offset: 2px;
+  }
 }
 
 .portrait {

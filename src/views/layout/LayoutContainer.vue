@@ -133,6 +133,7 @@ const handleCloseMobileSidebar = () => {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  padding: 26px 32px 36px;
   overflow: auto;
 }
 
@@ -141,6 +142,10 @@ const handleCloseMobileSidebar = () => {
 }
 
 @media (max-width: $breakpoint-desktop) {
+  .pageContent {
+    padding: 20px 24px 28px;
+  }
+
   .sideMenu {
     flex-basis: $sidebar-desktop;
     width: $sidebar-desktop;
@@ -148,6 +153,10 @@ const handleCloseMobileSidebar = () => {
 }
 
 @media (max-width: $breakpoint-tablet) {
+  .pageContent {
+    padding: 16px;
+  }
+
   .sideMenu {
     flex-basis: $sidebar-tablet;
     width: $sidebar-tablet;
@@ -155,6 +164,10 @@ const handleCloseMobileSidebar = () => {
 }
 
 @media (max-width: $breakpoint-mobile) {
+  .pageContent {
+    padding: 20px 16px;
+  }
+
   .sideMenu,
   .sideMenu.isCollapsed {
     position: fixed;
