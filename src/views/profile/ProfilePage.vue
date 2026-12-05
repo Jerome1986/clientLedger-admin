@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { ArrowLeft, Camera, SwitchButton } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
+import { UserGender } from '@/types/User'
+import type { ProfileRuleForm } from '@/types/Profile'
 
 // 页面导航与当前登录账号
 const router = useRouter()
@@ -12,19 +14,31 @@ const uploadHeaders = computed(() =>
   userStore.token ? { Authorization: `Bearer ${userStore.token}` } : {},
 )
 
-// 将登录资料中的性别值转换为表单选项
-const formatGender = (gender: string | number | undefined) => {
-  if (gender === 1 || gender === '男') return '男'
-  if (gender === 2 || gender === '女') return '女'
-  return '未设置'
-}
+const ruleFormRef = ref<FormInstance>()
+
+const rules = ref<FormRules<ProfileRuleForm>>({
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  phone: [
+    {
+      validator: (_rule, value: string, callback) => {
+        const phone = value.trim()
+        if (!phone || /^1[3-9]\d{9}$/.test(phone)) {
+          callback()
+          return
+        }
+        callback(new Error('请输入有效的中国大陆手机号'))
+      },
+      trigger: 'blur',
+    },
+  ],
+})
 
 // 初始化个人资料表单
-const profileForm = ref({
+const profileForm = ref<ProfileRuleForm>({
   avatar: userStore.userInfo?.avatar ?? '',
   username: userStore.userInfo?.username ?? '',
   phone: userStore.userInfo?.phone ?? '',
-  gender: formatGender(userStore.userInfo?.gender),
+  gender: userStore.userInfo?.gender ?? UserGender.UNKNOWN,
 })
 
 // 根据用户名显示头像占位字
@@ -43,21 +57,9 @@ const beforeAvatarUpload = (file: File) => {
   return true
 }
 
-// 从上传响应中读取图片地址
-const findAvatarUrl = (response: unknown): string | undefined => {
-  if (typeof response === 'string') return response
-  if (!response || typeof response !== 'object') return undefined
-
-  const result = response as Record<string, unknown>
-  for (const key of ['url', 'avatarUrl', 'fileUrl', 'path']) {
-    if (typeof result[key] === 'string') return result[key] as string
-  }
-  return findAvatarUrl(result.data)
-}
-
 // 上传完成后更新当前头像
-const handleAvatarSuccess = (response: unknown) => {
-  const avatarUrl = findAvatarUrl(response)
+const handleAvatarSuccess = (response: any) => {
+  const avatarUrl = response.data
   if (!avatarUrl) {
     ElMessage.error('上传成功，但服务器未返回头像地址')
     return
@@ -80,12 +82,15 @@ const handleBack = () => {
 }
 
 // 保存本地登录态中的个人资料
-const handleSave = () => {
-  if (!profileForm.value.username.trim()) {
-    ElMessage.warning('请输入用户名')
+const handleSave = async () => {
+  const valid = await ruleFormRef.value?.validate().catch(() => false)
+  if (!valid) {
     return
   }
+  // TODO 个人信息接口对接
+  console.log(profileForm.value)
 
+  // 更新本地
   if (userStore.userInfo) {
     userStore.userInfo = {
       ...userStore.userInfo,
@@ -95,6 +100,7 @@ const handleSave = () => {
       avatar: profileForm.value.avatar,
     }
   }
+
   ElMessage.success('个人信息已保存')
 }
 
@@ -127,12 +133,19 @@ const handleLogout = async () => {
         </div>
       </div>
 
-      <el-form class="profileForm" label-position="top" @submit.prevent="handleSave">
+      <el-form
+        class="profileForm"
+        :model="profileForm"
+        label-position="top"
+        @submit.prevent="handleSave"
+        ref="ruleFormRef"
+        :rules="rules"
+      >
         <el-form-item class="avatarFormItem">
           <div class="avatarSection">
             <el-upload
               class="avatarUpload"
-              action="http://localhost:3000/api/upload"
+              action="http://localhost:3000/api/file/upload"
               name="file"
               accept="image/jpeg,image/png,image/webp"
               :show-file-list="false"
@@ -155,17 +168,17 @@ const handleLogout = async () => {
             </div>
           </div>
         </el-form-item>
-        <el-form-item label="用户名">
+        <el-form-item label="用户名" prop="username" required>
           <el-input v-model="profileForm.username" maxlength="32" autocomplete="username" />
         </el-form-item>
-        <el-form-item label="手机号">
-          <el-input v-model="profileForm.phone" maxlength="20" autocomplete="tel" />
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="profileForm.phone" maxlength="11" autocomplete="tel" />
         </el-form-item>
         <el-form-item label="性别">
           <el-select v-model="profileForm.gender" placeholder="请选择性别">
-            <el-option label="未设置" value="未设置" />
-            <el-option label="男" value="男" />
-            <el-option label="女" value="女" />
+            <el-option label="未知" value="UNKNOWN" />
+            <el-option label="男" value="MALE" />
+            <el-option label="女" value="FEMALE" />
           </el-select>
         </el-form-item>
 

@@ -1,27 +1,17 @@
+import type { AdminRole, UserGender } from "./User"
+
 // 登录表单类型
 export interface AccountInfo {
   username: string
   password: string
 }
 
-// 性别
-enum UserGender {
-  UNKNOWN,
-  MALE,
-  FEMALE
-}
-
-// 角色
-enum Role {
-  ADMIN,
-  USER
-}
 
 // 返回的用户信息
 export interface UserInfo {
   id: number
   username: string
-  role: Role
+  role: AdminRole
   status: boolean
   phone?: string
   gender: UserGender
